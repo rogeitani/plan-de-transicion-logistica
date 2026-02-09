@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informe de Transición Logística - Alimentos Satvicos</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Plotly.js -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Montserrat:wght@600;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #F3F4F6;
+        }
+        h1, h2, h3, h4, h5 {
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555; 
+        }
+
+        /* Material Card Effects */
+        .material-card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .material-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px rgba(0,0,0,0.15), 0 10px 10px rgba(0,0,0,0.12);
+        }
+        
+        .interactive-card {
+            cursor: pointer;
+            border-left: 5px solid transparent;
+        }
+        .interactive-card:hover {
+            border-left: 5px solid #4F46E5;
+        }
+
+        /* Modal Transitions */
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+        body.modal-active {
+            overflow: hidden;
+        }
+        
+        /* Full Screen Matrix View */
+        .matrix-view {
+            transition: transform 0.4s ease-in-out;
+        }
+        .matrix-view.hidden-view {
+            transform: translateY(100%);
+        }
+        .matrix-view.visible-view {
+            transform: translateY(0);
+        }
+
+        /* Status Badges */
+        .badge-green { background-color: #D1FAE5; color: #065F46; }
+        .badge-yellow { background-color: #FEF3C7; color: #92400E; }
+        .badge-red { background-color: #FEE2E2; color: #991B1B; }
+        .badge-blue { background-color: #DBEAFE; color: #1E40AF; }
+        
+        /* Table Styles */
+        .schedule-table th {
+            background-color: #4F46E5;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .schedule-table td {
+            padding: 12px;
+            border-bottom: 1px solid #E5E7EB;
+            vertical-align: top;
+            font-size: 0.85rem;
+        }
+        .schedule-table tr:last-child td {
+            border-bottom: none;
+        }
+        .schedule-table tr:nth-child(even) {
+            background-color: #F9FAFB;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Header / Hero -->
+    <header class="bg-gradient-to-r from-gray-900 via-indigo-900 to-purple-900 text-white p-10 shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 rounded-full bg-white opacity-5"></div>
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end">
+                <div>
+                    <h4 class="text-indigo-300 font-bold tracking-widest text-sm uppercase mb-2">Informe de Transición 2026</h4>
+                    <h1 class="text-4xl md:text-6xl font-extrabold mb-2 leading-tight">Gerencia de Logística</h1>
+                    <p class="text-xl font-light opacity-90">Guía Maestra de Operaciones y Pendientes</p>
+                </div>
+                <div class="mt-6 md:mt-0 text-right">
+                    <p class="text-sm opacity-70">Elaborado por: <span class="font-bold text-white">Rogelio Jeitani</span></p>
+                    <p class="text-sm opacity-70">Fecha: <span class="font-bold text-white">Febrero 2026</span></p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 md:p-8 space-y-16">
+
+        <!-- MODULE 1: CONTEXT & STRATEGY -->
+        <section>
+            <div class="flex items-center mb-6">
+                <div class="w-2 h-8 bg-indigo-600 mr-3 rounded"></div>
+                <h2 class="text-3xl font-bold text-gray-800">1. Contexto Gerencial y Operativo</h2>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-md p-6 mb-8 overflow-hidden">
+                <h3 class="text-xl font-bold text-gray-700 mb-4 flex items-center">
+                    <span class="mr-2">📅</span> Dinámica Semanal de Actividades Rutinarias
+                </h3>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full schedule-table">
+                        <thead>
+                            <tr>
+                                <th class="w-1/5">Lunes</th>
+                                <th class="w-1/5">Martes</th>
+                                <th class="w-1/5">Miércoles</th>
+                                <th class="w-1/5">Jueves</th>
+                                <th class="w-1/5">Viernes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-blue-50 border-b border-blue-200">
+                                <td colspan="5" class="text-center text-blue-900 font-bold text-xs py-2">
+                                    🚨 RUTINA DIARIA: Revisión de Montacargas y Vehículos antes de iniciar operaciones
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <strong>AM:</strong> Reunión Gerencial (Humberto).<br><br>
+                                    <strong>3:00 PM:</strong> Reunión Flujo de Caja.<br><br>
+                                    <strong>Inventario:</strong> Toma Física (Si no hubo fumigación).
+                                </td>
+                                <td>
+                                    <strong>Auditoría:</strong> Profit vs. Físico (Marcel).<br><br>
+                                    <strong>Inventario:</strong> Toma Física (Si hubo fumigación).
+                                </td>
+                                <td>
+                                    <strong>Control Fletes:</strong> Envío de reporte (Daniela).<br><br>
+                                    <strong>Calidad:</strong> Revisión por cuadrantes (Planificación Semanal).
+                                </td>
+                                <td>
+                                    <strong>Nómina:</strong> Cierre y envío (Olgleidys/Deyler).
+                                </td>
+                                <td>
+                                    <strong>Finanzas:</strong> Inventario para Flujo de Caja (Marcel).<br><br>
+                                    <strong>Control Fletes:</strong> Envío de reporte (Daniela).<br><br>
+                                    <strong>Caja Chica:</strong> Reposición.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                     <div class="bg-indigo-50 p-3 rounded-lg text-sm text-indigo-800 border-l-4 border-indigo-500">
+                        <strong>Actividades Quincenales:</strong>
+                        <ul class="list-disc list-inside mt-1 ml-2 text-xs">
+                            <li><strong>Día 15/30:</strong> Fumigaciones.</li>
+                            <li><strong>Día 15/30:</strong> Toma física de inventario de Insumos.</li>
+                            <li><strong>Revisión y Reposición:</strong> Platos aves y cebadoras (Paola).</li>
+                        </ul>
+                    </div>
+                    <div class="bg-gray-50 p-3 rounded-lg text-sm text-gray-800 border-l-4 border-gray-500">
+                        <strong>Cierres y Aleatorios:</strong>
+                        <ul class="list-disc list-inside mt-1 ml-2 text-xs">
+                            <li><strong>Mensual (Día 1-5):</strong> Marcel envía reporte de inventarios y ops. regularizadas a contabilidad.</li>
+                            <li><strong>Mensual (Día 21):</strong> Cierre reporte Horas Extras.</li>
+                            <li><strong>Semanal (Aleatorio):</strong> Recorridos de supervisión a almacenes.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Critical Operations -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- PDVAL Card -->
+                <div class="bg-gradient-to-br from-red-50 to-white p-6 rounded-xl shadow-md border border-red-100">
+                    <div class="flex justify-between items-start">
+                        <h3 class="font-bold text-red-800 text-lg">Cliente PDVAL</h3>
+                        <span class="text-2xl">🔥</span>
+                    </div>
+                    <p class="text-xs text-red-600 font-bold uppercase mt-1">Modo "Bombero"</p>
+                    <p class="text-sm text-gray-600 mt-2">
+                        Cliente exigente con planificación deficiente. Requiere <strong>flexibilidad total</strong> (cargas nocturnas/sábados).
+                    </p>
+                </div>
+
+                <!-- Import Strategy -->
+                <div class="bg-gradient-to-br from-indigo-50 to-white p-6 rounded-xl shadow-md border border-indigo-100">
+                    <div class="flex justify-between items-start">
+                        <h3 class="font-bold text-indigo-800 text-lg">Logística Puerto</h3>
+                        <span class="text-2xl">🚢</span>
+                    </div>
+                    <ul class="text-sm text-gray-600 mt-3 space-y-2 list-disc list-inside">
+                        <li><strong>Descarga Nocturna:</strong> Solo si hay riesgo de <em>Demurrage</em>.</li>
+                        <li><strong>Vacíos:</strong> Gandola lleva 2 vacíos. Optimizar retorno es clave financiera.</li>
+                        <li><strong>KPI:</strong> Costo Almacenaje vs. Flete Retiro.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 2: TEAM & LEADERSHIP -->
+        <section>
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center">
+                    <div class="w-2 h-8 bg-amber-500 mr-3 rounded"></div>
+                    <h2 class="text-3xl font-bold text-gray-800">2. Estructura del Equipo</h2>
+                </div>
+                
+                <!-- INTEGRATION BUTTON -->
+                <button onclick="showMatrix()" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold py-2 px-6 rounded-full shadow-lg transform hover:scale-105 transition flex items-center">
+                    <span class="mr-2">📊</span> Ver Matriz de Liderazgo Detallada
+                </button>
+            </div>
+            
+            <p class="text-gray-600 mb-8 max-w-4xl">
+                Desglose operativo del equipo. Cada tarjeta contiene el <strong>Perfil</strong>, las <strong>Responsabilidades</strong> y el <strong>Plan de Continuidad</strong> detallado. Haga clic en cada tarjeta para ver la información completa.
+            </p>
+
+            <!-- Interactive Team Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+                
+                <!-- Carlos -->
+                <div class="material-card interactive-card p-6 border-t-4 border-amber-500" onclick="openModal('Carlos')">
+                    <div class="mb-4">
+                        <h3 class="text-xl font-bold text-gray-900">Carlos Rodríguez</h3>
+                        <p class="text-sm text-amber-700 font-bold uppercase tracking-wide">Líder de Guatire</p>
+                        <p class="text-xs text-gray-500">Admin. Operaciones</p>
+                    </div>
+                    <div class="space-y-2 mb-4">
+                         <p class="text-sm text-gray-600 line-clamp-2">Gestión por Proceso. Estricto cumplimiento de checklists.</p>
+                    </div>
+                    <div class="pt-4 border-t border-gray-100 flex justify-between items-center">
+                        <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">Grupo Apoyo</span>
+                        <span class="text-indigo-600 text-sm font-bold">Ver Asignaciones →</span>
+                    </div>
+                </div>
+
+                <!-- Olgleidys -->
+                <div class="material-card interactive-card p-6 border-t-4 border-red-500" onclick="openModal('Olgleidys')">
+                    <div class="mb-4">
+                        <h3 class="text-xl font-bold text-gray-900">Olgleidys Hernández</h3>
+                        <p class="text-sm text-red-600 font-bold uppercase tracking-wide">Analista Control Financiero</p>
+                    </div>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm text-gray-600 line-clamp-2">Gestión por Objetivos. Foco en precisión analítica de datos.</p>
+                    </div>
+                    <div class="pt-4 border-t border-gray-100 flex justify-between items-center">
+                        <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">Grupo Supervisión</span>
+                        <span class="text-indigo-600 text-sm font-bold">Ver Asignaciones →</span>
+                    </div>
+                </div>
+
+                <!-- Daniela -->
+                <div class="material-card interactive-card p-6 border-t-4 border-emerald-500" onclick="openModal('Daniela')">
+                    <div class="mb-4">
+                        <h3 class="text-xl font-bold text-gray-900">Daniela Vaamonde</h3>
+                        <p class="text-sm text-emerald-600 font-bold uppercase tracking-wide">Gestora de Proveedores</p>
+                    </div>
+                    <div class="space-y-2 mb-4">
+                         <p class="text-sm text-gray-600 line-clamp-2">Autonomía en gestión de servicios y proyectos externos.</p>
+                    </div>
+                    <div class="pt-4 border-t border-gray-100 flex justify-between items-center">
+                        <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">Grupo Autonomía</span>
+                        <span class="text-indigo-600 text-sm font-bold">Ver Asignaciones →</span>
+                    </div>
+                </div>
+
+                <!-- Marcel -->
+                <div class="material-card interactive-card p-6 border-t-4 border-emerald-500" onclick="openModal('Marcel')">
+                    <div class="mb-4">
+                        <h3 class="text-xl font-bold text-gray-900">Marcel Mendoza</h3>
+                        <p class="text-sm text-emerald-600 font-bold uppercase tracking-wide">Gestor Op. Directas</p>
+                    </div>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm text-gray-600 line-clamp-2">Disciplinado y Estricto. Vigilante de la precisión documental.</p>
+                    </div>
+                    <div class="pt-4 border-t border-gray-100 flex justify-between items-center">
+                        <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">Grupo Autonomía</span>
+                        <span class="text-indigo-600 text-sm font-bold">Ver Asignaciones →</span>
+                    </div>
+                </div>
+
+                <!-- Jesus -->
+                <div class="material-card interactive-card p-6 border-t-4 border-amber-500" onclick="openModal('Jesus')">
+                    <div class="mb-4">
+                        <h3 class="text-xl font-bold text-gray-900">Jesús Espinoza</h3>
+                        <p class="text-sm text-amber-600 font-bold uppercase tracking-wide">Operativo (Guatire)</p>
+                    </div>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm text-gray-600 line-clamp-2">Foco en cumplimiento operativo y seguridad física.</p>
+                    </div>
+                    <div class="pt-4 border-t border-gray-100 flex justify-between items-center">
+                        <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">Grupo Apoyo</span>
+                        <span class="text-indigo-600 text-sm font-bold">Ver Asignaciones →</span>
+                    </div>
+                </div>
+
+                <!-- Paola -->
+                <div class="material-card interactive-card p-6 border-t-4 border-emerald-500" onclick="openModal('Paola')">
+                    <div class="mb-4">
+                        <h3 class="text-xl font-bold text-gray-900">Paola Landa</h3>
+                        <p class="text-sm text-emerald-600 font-bold uppercase tracking-wide">Control de Calidad</p>
+                    </div>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm text-gray-600 line-clamp-2">Cumplimiento operativo y corrección inmediata de incidencias.</p>
+                    </div>
+                    <div class="pt-4 border-t border-gray-100 flex justify-between items-center">
+                        <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">Grupo Autonomía</span>
+                        <span class="text-indigo-600 text-sm font-bold">Ver Asignaciones →</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- MODULE 3: DIGITAL TRANSFORMATION -->
+        <section>
+            <div class="flex items-center mb-6">
+                <div class="w-2 h-8 bg-blue-500 mr-3 rounded"></div>
+                <h2 class="text-3xl font-bold text-gray-800">3. Transformación Digital (Apps)</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                
+                <!-- APP INSUMOS -->
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-green-500">
+                    <div class="flex justify-between mb-4">
+                        <h4 class="font-bold text-gray-800">App Insumos</h4>
+                        <span class="badge-green px-2 py-1 rounded text-xs font-bold">100% Operativa</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5 mb-4">
+                        <div class="bg-green-500 h-2.5 rounded-full" style="width: 100%"></div>
+                    </div>
+                    <p class="text-xs text-gray-600">Control centralizado de insumos y mantenimiento de maquinaria. Reduce error humano en reportes de gasoil.</p>
+                </div>
+
+                <!-- APP BUQUES -->
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-yellow-500">
+                    <div class="flex justify-between mb-4">
+                        <h4 class="font-bold text-gray-800">App Buques</h4>
+                        <span class="badge-yellow px-2 py-1 rounded text-xs font-bold">60% Avance</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5 mb-4">
+                        <div class="bg-yellow-500 h-2.5 rounded-full" style="width: 60%"></div>
+                    </div>
+                    <p class="text-xs text-gray-600">Registro de recepciones, cálculo automático de mermas y generación de Órdenes de Carga.</p>
+                </div>
+
+                <!-- APP WMS -->
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-blue-500">
+                    <div class="flex justify-between mb-4">
+                        <h4 class="font-bold text-gray-800">App WMS</h4>
+                        <span class="badge-blue px-2 py-1 rounded text-xs font-bold">40% Avance</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5 mb-4">
+                        <div class="bg-blue-500 h-2.5 rounded-full" style="width: 40%"></div>
+                    </div>
+                    <p class="text-xs text-gray-600">ERP completo para Guatire. Mapas de calor, bloqueo de "No Conforme" y digitalización de inventarios.</p>
+                </div>
+
+                <!-- APP FLETES -->
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-red-500">
+                    <div class="flex justify-between mb-4">
+                        <h4 class="font-bold text-gray-800">App Fletes</h4>
+                        <span class="badge-red px-2 py-1 rounded text-xs font-bold">20% Avance</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5 mb-4">
+                        <div class="bg-red-500 h-2.5 rounded-full" style="width: 20%"></div>
+                    </div>
+                    <p class="text-xs text-gray-600">BI para toma de decisiones (Costo/Beneficio). Semáforo de despachos minoristas.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 4: INFRASTRUCTURE & MAINTENANCE -->
+        <section>
+            <div class="flex items-center mb-6">
+                <div class="w-2 h-8 bg-gray-700 mr-3 rounded"></div>
+                <h2 class="text-3xl font-bold text-gray-800">4. Infraestructura y Proyectos</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Projects (Inversión) -->
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-lg font-bold text-indigo-800 mb-4 border-b pb-2">🏗️ Proyectos Activos (Inversión)</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="text-green-500 mr-2">✓</span>
+                            <div class="text-sm">
+                                <strong>Cuarto de Cuarentena (Aires):</strong> Comparativo listo. Marco lidera precios.
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-yellow-500 mr-2">➜</span>
+                            <div class="text-sm">
+                                <strong>Cuarto de Cuarentena (Racks):</strong> <span class="font-bold text-indigo-700">Propuesta: Multiservicios Parra.</span> (Esperar a pagar totalidad de deuda para contratar).
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-yellow-500 mr-2">➜</span>
+                            <div class="text-sm">
+                                <strong>Empaquetadoras:</strong> Proveedores activos (Luis Brunis, Reinaldo).
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-blue-500 mr-2">ℹ</span>
+                            <div class="text-sm">
+                                <strong>Mantenimiento Vehicular:</strong> JDR. <span class="text-gray-500 italic">(Nota: No está asignado fijo, trabaja aceptando únicamente abonos).</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Checklist Completo -->
+                <div class="bg-gray-800 text-white rounded-xl shadow-md p-6">
+                    <h3 class="text-lg font-bold text-white mb-4 border-b border-gray-600 pb-2">🛠️ Lista de Reparaciones Pendientes</h3>
+                    <div class="grid grid-cols-1 gap-2 text-sm overflow-y-auto max-h-60">
+                         <label class="flex items-center space-x-3 cursor-pointer hover:bg-gray-700 p-2 rounded transition">
+                            <input type="checkbox" class="form-checkbox h-5 w-5 text-indigo-500 bg-gray-900 border-gray-600 rounded">
+                            <span>Aire acondicionado oficinas</span>
+                        </label>
+                        <label class="flex items-center space-x-3 cursor-pointer hover:bg-gray-700 p-2 rounded transition">
+                            <input type="checkbox" class="form-checkbox h-5 w-5 text-indigo-500 bg-gray-900 border-gray-600 rounded">
+                            <span>Mantenimiento aire split</span>
+                        </label>
+                        <label class="flex items-center space-x-3 cursor-pointer hover:bg-gray-700 p-2 rounded transition">
+                            <input type="checkbox" class="form-checkbox h-5 w-5 text-indigo-500 bg-gray-900 border-gray-600 rounded">
+                            <span>Iluminación galpones</span>
+                        </label>
+                         <label class="flex items-center space-x-3 cursor-pointer hover:bg-gray-700 p-2 rounded transition">
+                            <input type="checkbox" class="form-checkbox h-5 w-5 text-indigo-500 bg-gray-900 border-gray-600 rounded">
+                            <span>Hidrojet dañado</span>
+                        </label>
+                        <label class="flex items-center space-x-3 cursor-pointer hover:bg-gray-700 p-2 rounded transition">
+                            <input type="checkbox" class="form-checkbox h-5 w-5 text-indigo-500 bg-gray-900 border-gray-600 rounded">
+                            <span>Elevación altura tanque gasoil</span>
+                        </label>
+                        <label class="flex items-center space-x-3 cursor-pointer hover:bg-gray-700 p-2 rounded transition">
+                            <input type="checkbox" class="form-checkbox h-5 w-5 text-indigo-500 bg-gray-900 border-gray-600 rounded">
+                            <span>Carretilla de 3 ruedas</span>
+                        </label>
+                        <label class="flex items-center space-x-3 cursor-pointer hover:bg-gray-700 p-2 rounded transition">
+                            <input type="checkbox" class="form-checkbox h-5 w-5 text-indigo-500 bg-gray-900 border-gray-600 rounded">
+                            <span>Reparación transpaletas</span>
+                        </label>
+                        <label class="flex items-center space-x-3 cursor-pointer hover:bg-gray-700 p-2 rounded transition">
+                            <input type="checkbox" class="form-checkbox h-5 w-5 text-indigo-500 bg-gray-900 border-gray-600 rounded">
+                            <span>Laptop de Deyler</span>
+                        </label>
+                        <label class="flex items-center space-x-3 cursor-pointer hover:bg-gray-700 p-2 rounded transition">
+                            <input type="checkbox" class="form-checkbox h-5 w-5 text-indigo-500 bg-gray-900 border-gray-600 rounded">
+                            <span>2 reflectores externos</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 5: EXTERNAL PARTNERS -->
+        <section class="pb-12">
+            <div class="flex items-center mb-6">
+                <div class="w-2 h-8 bg-green-500 mr-3 rounded"></div>
+                <h2 class="text-3xl font-bold text-gray-800">5. Proveedores y Fletes</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Supplies -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="bg-green-600 text-white p-4 font-bold">Insumos Críticos (Lista Completa)</div>
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-gray-50 text-gray-500 font-bold">
+                            <tr>
+                                <th class="p-3">Insumo</th>
+                                <th class="p-3">Recomendado</th>
+                                <th class="p-3 text-red-500">EVITAR ⚠️</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr>
+                                <td class="p-3 font-medium">Plaguicidas</td>
+                                <td class="p-3 text-green-700">Sol del Líbano</td>
+                                <td class="p-3 text-red-600">José Rey</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-medium">Trajes Fumigación</td>
+                                <td class="p-3 text-gray-500">(Evaluando)</td>
+                                <td class="p-3 text-red-600">José Rey</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-medium">Cinta Adhesiva</td>
+                                <td class="p-3 text-green-700">Natuven</td>
+                                <td class="p-3">-</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-medium">Envoplast</td>
+                                <td class="p-3 text-green-700">El Rodeo</td>
+                                <td class="p-3">-</td>
+                            </tr>
+                             <tr>
+                                <td class="p-3 font-medium">Bolsones</td>
+                                <td class="p-3 text-green-700">Alamut</td>
+                                <td class="p-3">-</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-medium">Tie Wraps</td>
+                                <td class="p-3 text-green-700">HQ Seals</td>
+                                <td class="p-3">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Transport -->
+                <div class="space-y-4">
+                     <div class="bg-green-50 p-4 rounded-lg border-l-4 border-green-500 shadow">
+                        <h4 class="font-bold text-green-900 mb-2">Transporte: Aliados Top 🏆</h4>
+                        <ul class="text-sm space-y-2">
+                            <li><strong>Alaabo:</strong> El mejor (Camiones). Tolera deuda.</li>
+                            <li><strong>LBH:</strong> Flota mixta. Tolera deuda.</li>
+                            <li><strong>Hamid Jeitani:</strong> Exclusivo Gandolas. <span class="text-indigo-700 font-bold">Confianza Total con GAZ (Buques). Tolera mucha deuda.</span></li>
+                            <li class="italic border-t border-green-200 pt-2 mt-2">Nota: Hay otros transportes que trabajan flexiblemente según se vayan realizando abonos.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-red-50 p-4 rounded-lg border-l-4 border-red-500 shadow">
+                        <h4 class="font-bold text-red-900 mb-2">Transporte: Problemáticos ⚠️</h4>
+                        <ul class="text-sm space-y-2">
+                            <li><strong>Mercantel:</strong> Tarifas muy altas.</li>
+                            <li><strong>Franklin Strada:</strong> Intenso con cobranza. Condiciona servicios.</li>
+                            <li><strong>Eusebio:</strong> Solo contado. Rigidez total.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-10 text-center">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="text-lg font-semibold text-white">Alimentos Satvicos</p>
+            <p class="text-sm mt-2 opacity-70">Gerencia de Logística - Documento Confidencial de Transición</p>
+            <div class="mt-8 border-t border-gray-700 pt-8 flex justify-center space-x-6 text-xs">
+                <span>© 2026 Transición Logistica - Rogelio Jeitani</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL (TEAM DETAILS) -->
+    <div id="modal" class="modal opacity-0 pointer-events-none fixed inset-0 z-50 flex items-center justify-center">
+        <div class="absolute inset-0 bg-gray-900 opacity-60 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="bg-white w-11/12 md:max-w-2xl mx-auto rounded-xl shadow-2xl z-50 overflow-hidden transform scale-95 transition-transform duration-300" id="modalContent">
+            <!-- Modal Header -->
+            <div class="bg-indigo-600 px-6 py-4 flex justify-between items-center">
+                <div>
+                    <h3 class="text-2xl font-bold text-white" id="modalName">Nombre</h3>
+                    <p class="text-indigo-200 text-sm" id="modalRole">Rol</p>
+                </div>
+                <button onclick="closeModal()" class="text-white hover:text-indigo-200 text-2xl">&times;</button>
+            </div>
+            
+            <!-- Modal Body -->
+            <div class="p-6 max-h-[70vh] overflow-y-auto">
+                <div class="mb-6">
+                    <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Perfil Profesional</h4>
+                    <p class="text-sm text-gray-700 italic border-l-4 border-indigo-400 pl-3 bg-gray-50 py-2 rounded-r" id="modalProfile">Perfil...</p>
+                </div>
+                <div class="mb-6">
+                    <h4 class="text-xs font-bold text-green-600 uppercase tracking-wider mb-2 flex items-center">
+                        <span class="mr-1">📋</span> Responsabilidades Clave
+                    </h4>
+                    <ul class="text-sm text-gray-600 space-y-2 list-disc list-inside bg-green-50 p-3 rounded-lg" id="modalBau"></ul>
+                </div>
+                <div class="mt-6 pt-4 border-t border-gray-100">
+                     <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Plan de Continuidad (Backups)</h4>
+                     <div class="text-sm text-gray-600 bg-gray-50 p-3 rounded" id="modalBackup"></div>
+                </div>
+            </div>
+            
+            <!-- Modal Footer -->
+            <div class="bg-gray-50 px-6 py-3 flex justify-end">
+                <button onclick="closeModal()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium text-sm">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTEGRATED LEADERSHIP MATRIX OVERLAY (FULL DETAIL) -->
+    <div id="leadershipMatrixOverlay" class="fixed inset-0 z-50 bg-gray-100 overflow-y-auto hidden-view matrix-view" style="display: none;">
+        <!-- Close Button Header -->
+        <div class="sticky top-0 z-50 bg-white shadow-md p-4 flex justify-between items-center">
+             <h2 class="text-xl font-bold text-indigo-800">Matriz de Liderazgo Estratégica - Vista Completa</h2>
+             <button onclick="hideMatrix()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-full shadow transition">
+                ← Volver al Informe
+            </button>
+        </div>
+
+        <div class="max-w-7xl mx-auto p-4 md:p-8 space-y-12">
+            
+            <!-- Section 1: Summary -->
+            <section>
+                 <div class="bg-white rounded-xl shadow-md p-6 border-l-8 border-indigo-500">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Resumen Ejecutivo: Composición del Equipo</h3>
+                    <p class="text-gray-600 mb-6 leading-relaxed">
+                        El equipo de logística se ha segmentado en tres grupos estratégicos (A, B y C) según el nivel de autonomía y la intensidad de supervisión requerida. Esta segmentación permite al gerente aplicar el principio de <strong>Gerencia por Excepción</strong>.
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <ul class="space-y-4">
+                                <li class="flex items-start">
+                                    <span class="h-6 w-6 rounded-full bg-red-500 text-white flex items-center justify-center text-xs font-bold mr-3 mt-1">A</span>
+                                    <div><strong class="text-red-600">Grupo A (Supervisión Intensiva):</strong><p class="text-sm text-gray-500">Requieren "Micromanagement". Alto riesgo operativo sin vigilancia constante.</p></div>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="h-6 w-6 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs font-bold mr-3 mt-1">B</span>
+                                    <div><strong class="text-amber-600">Grupo B (Híbrido/Apoyo):</strong><p class="text-sm text-gray-500">Personal clave que necesita soporte emocional o administrativo puntual.</p></div>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="h-6 w-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold mr-3 mt-1">C</span>
+                                    <div><strong class="text-emerald-600">Grupo C (Autonomía):</strong><p class="text-sm text-gray-500">Alta especialización. Funcionan por objetivos y resultados.</p></div>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div class="chart-container"><canvas id="lm_compositionChart"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Supervision Frequency -->
+            <section>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2 border-b-2 border-amber-400 inline-block pb-1">Intensidad de Supervisión Requerida</h3>
+                <p class="text-gray-600 mb-6 mt-4">Jerarquía de personal según frecuencia de interacción necesaria.</p>
+                <div class="material-card p-6">
+                    <div class="chart-container" style="max-height: 450px;"><canvas id="lm_frequencyChart"></canvas></div>
+                </div>
+            </section>
+            
+            <!-- Section 3: Cards -->
+             <section>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2 border-b-2 border-indigo-400 inline-block pb-1">Matriz de Acción Táctica</h3>
+                <p class="text-gray-600 mb-8 mt-4">Protocolos de actuación específicos para cada perfil.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Alexis -->
+                    <div class="material-card border-t-4 border-red-500 p-5 flex flex-col">
+                        <div class="flex justify-between items-center mb-3"><h4 class="text-lg font-bold">Alexis</h4><span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded">Grupo A</span></div>
+                        <p class="text-sm font-semibold text-gray-500 mb-1">Seguridad Industrial</p>
+                        <div class="bg-gray-50 p-3 rounded mb-3 flex-grow"><p class="text-xs text-gray-600"><strong>Diagnóstico:</strong> Bajo compromiso. Tendencia a la inactividad sin vigilancia visual.</p></div>
+                        <div class="mt-auto"><h5 class="text-sm font-bold text-indigo-700 mb-1">Estrategia: Policial</h5><ul class="text-xs text-gray-600 list-disc list-inside"><li>Órdenes verbales directas.</li><li>Verificación física de presencia.</li><li>Control rígido de tiempos.</li></ul></div>
+                    </div>
+                    <!-- Olgleidys -->
+                    <div class="material-card border-t-4 border-red-500 p-5 flex flex-col">
+                        <div class="flex justify-between items-center mb-3"><h4 class="text-lg font-bold">Olgleidys</h4><span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded">Grupo A</span></div>
+                        <p class="text-sm font-semibold text-gray-500 mb-1">Control Financiero</p>
+                        <div class="bg-gray-50 p-3 rounded mb-3 flex-grow"><p class="text-xs text-gray-600"><strong>Diagnóstico:</strong> Analítica pero dispersa. Tendencia a invadir roles ajenos.</p></div>
+                        <div class="mt-auto"><h5 class="text-sm font-bold text-indigo-700 mb-1">Estrategia: Contención</h5><ul class="text-xs text-gray-600 list-disc list-inside"><li>Cuarentena de roles (Límites).</li><li>Deadlines cortos e inamovibles.</li><li>Revisión semanal de agenda.</li></ul></div>
+                    </div>
+                    <!-- Jesus -->
+                    <div class="material-card border-t-4 border-amber-500 p-5 flex flex-col">
+                        <div class="flex justify-between items-center mb-3"><h4 class="text-lg font-bold">Jesus Espinoza</h4><span class="bg-amber-100 text-amber-800 text-xs px-2 py-1 rounded">Grupo B</span></div>
+                        <p class="text-sm font-semibold text-gray-500 mb-1">Operativo</p>
+                        <div class="bg-gray-50 p-3 rounded mb-3 flex-grow"><p class="text-xs text-gray-600"><strong>Diagnóstico:</strong> Excelente ejecución física, deficiente registro administrativo.</p></div>
+                        <div class="mt-auto"><h5 class="text-sm font-bold text-indigo-700 mb-1">Estrategia: Híbrida</h5><ul class="text-xs text-gray-600 list-disc list-inside"><li>Autonomía en despacho.</li><li>Supervisión inmediata de papeleo.</li><li>Vincular éxito físico al administrativo.</li></ul></div>
+                    </div>
+                    <!-- Carlos -->
+                    <div class="material-card border-t-4 border-amber-500 p-5 flex flex-col">
+                        <div class="flex justify-between items-center mb-3"><h4 class="text-lg font-bold">Carlos R.</h4><span class="bg-amber-100 text-amber-800 text-xs px-2 py-1 rounded">Grupo B</span></div>
+                        <p class="text-sm font-semibold text-gray-500 mb-1">Líder / Supervisor</p>
+                        <div class="bg-gray-50 p-3 rounded mb-3 flex-grow"><p class="text-xs text-gray-600"><strong>Diagnóstico:</strong> Eficiente estabilizador. Acumula estrés y frustración silenciosa.</p></div>
+                        <div class="mt-auto"><h5 class="text-sm font-bold text-indigo-700 mb-1">Estrategia: Mentoring</h5><ul class="text-xs text-gray-600 list-disc list-inside"><li>Espacios seguros para drenar.</li><li>Validación pública de autoridad.</li><li>Monitoreo de estado anímico.</li></ul></div>
+                    </div>
+                    <!-- Marcel -->
+                    <div class="material-card border-t-4 border-emerald-500 p-5 flex flex-col">
+                        <div class="flex justify-between items-center mb-3"><h4 class="text-lg font-bold">Marcel Mendoza</h4><span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-1 rounded">Grupo C</span></div>
+                        <p class="text-sm font-semibold text-gray-500 mb-1">Auditor Integral</p>
+                        <div class="bg-gray-50 p-3 rounded mb-3 flex-grow"><p class="text-xs text-gray-600"><strong>Diagnóstico:</strong> Perfeccionismo rígido. Baja inteligencia emocional.</p></div>
+                        <div class="mt-auto"><h5 class="text-sm font-bold text-indigo-700 mb-1">Estrategia: Aislamiento</h5><ul class="text-xs text-gray-600 list-disc list-inside"><li>Comunicación basada 100% en datos.</li><li>Evitar roles de negociación.</li><li>Feedback técnico escrito.</li></ul></div>
+                    </div>
+                    <!-- Daniela -->
+                    <div class="material-card border-t-4 border-emerald-500 p-5 flex flex-col">
+                        <div class="flex justify-between items-center mb-3"><h4 class="text-lg font-bold">Daniela V.</h4><span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-1 rounded">Grupo C</span></div>
+                        <p class="text-sm font-semibold text-gray-500 mb-1">Analista Fletes</p>
+                        <div class="bg-gray-50 p-3 rounded mb-3 flex-grow"><p class="text-xs text-gray-600"><strong>Diagnóstico:</strong> Orientada al logro. Se motiva ante crisis y retos.</p></div>
+                        <div class="mt-auto"><h5 class="text-sm font-bold text-indigo-700 mb-1">Estrategia: Desafiante</h5><ul class="text-xs text-gray-600 list-disc list-inside"><li>Delegación por "Misiones".</li><li>Reconocimiento público.</li><li>Vigilancia de Burnout.</li></ul></div>
+                    </div>
+                    <!-- Paola -->
+                    <div class="material-card border-t-4 border-emerald-500 p-5 flex flex-col">
+                        <div class="flex justify-between items-center mb-3"><h4 class="text-lg font-bold">Paola Landa</h4><span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-1 rounded">Grupo C</span></div>
+                        <p class="text-sm font-semibold text-gray-500 mb-1">Control de Calidad</p>
+                        <div class="bg-gray-50 p-3 rounded mb-3 flex-grow"><p class="text-xs text-gray-600"><strong>Diagnóstico:</strong> Guardiana de estándares. Preventiva y vigilante.</p></div>
+                        <div class="mt-auto"><h5 class="text-sm font-bold text-indigo-700 mb-1">Estrategia: Respaldo</h5><ul class="text-xs text-gray-600 list-disc list-inside"><li>No interferir en criterios técnicos.</li><li>Apoyo absoluto ante rechazos.</li><li>Laissez-faire con autoridad.</li></ul></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 4: Radar -->
+            <section>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2 border-b-2 border-purple-400 inline-block pb-1">Análisis Comparativo de Perfiles</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-4">
+                    <div class="material-card p-4 flex items-center justify-center">
+                         <div class="chart-container"><canvas id="lm_radarChart"></canvas></div>
+                    </div>
+                    <div class="flex flex-col justify-center space-y-4">
+                        <div class="bg-white p-4 rounded shadow border-l-4 border-amber-500"><h5 class="font-bold text-amber-800">Carlos (Líder)</h5><p class="text-sm text-gray-600">Alto en disciplina y gestión, pero su punto de mejora es la asertividad emocional (internaliza el estrés).</p></div>
+                        <div class="bg-white p-4 rounded shadow border-l-4 border-emerald-500"><h5 class="font-bold text-emerald-700">Marcel (Auditor)</h5><p class="text-sm text-gray-600">Máxima precisión técnica, pero nula inteligencia emocional. Ideal para datos, riesgoso para personas.</p></div>
+                        <div class="bg-white p-4 rounded shadow border-l-4 border-red-500"><h5 class="font-bold text-red-700">Alexis (Seguridad)</h5><p class="text-sm text-gray-600">Baja autonomía y disciplina. Requiere estructura externa constante para funcionar.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 5: Risk Bubble -->
+            <section class="pb-12">
+                <h3 class="text-2xl font-bold text-gray-800 mb-2 border-b-2 border-pink-500 inline-block">Riesgo vs. Impacto</h3>
+                <p class="text-gray-600 mb-6 mt-4">Riesgo de falla sin supervisión (Eje Y) vs. Impacto estratégico (Tamaño).</p>
+                <div class="material-card p-4 bg-white"><div id="lm_riskBubbleChart" class="w-full h-96"></div></div>
+            </section>
+        </div>
+    </div>
+
+    <!-- DATA & LOGIC -->
+    <script>
+        // --- STAFF DATA ---
+        const staffData = {
+            "Carlos": {
+                name: "Carlos Rodríguez",
+                role: "Líder de Guatire - Admin. Operaciones",
+                profile: "Gestión por Proceso. Estricto cumplimiento de checklists.",
+                bau: [
+                    "Balance de Masas (Registro Auxiliar)",
+                    "Admin. y Doc. Despachos (Guatire)",
+                    "SUNAGRO (Pagos y Guías - Guatire y Deudas)",
+                    "Archivo Físico y Digital"
+                ],
+                backup: "<strong>Backup Primario:</strong> Jesus E. (SUNAGRO).<br><strong>Backup Secundario:</strong> Marcel M."
+            },
+            "Olgleidys": {
+                name: "Olgleidys Hernández",
+                role: "Analista Control Financiero",
+                profile: "Gestión por Objetivos. Foco en precisión analítica de datos.",
+                bau: [
+                    "OGP, Caja Chica y Control Insumos",
+                    "Nómina y Horas Extras (Guatire)",
+                    "Mantenimiento (Maquinaria, Camión)",
+                    "KPIs y Análisis de Costo de Almacenaje"
+                ],
+                backup: "<strong>Backup Primario:</strong> Daniela V. (Ejecución de reportes y pagos)."
+            },
+            "Daniela": {
+                name: "Daniela Vaamonde",
+                role: "Gestora de Proveedores y Recursos",
+                profile: "Autonomía en gestión de servicios y proyectos externos.",
+                bau: [
+                    "Fletes, Baremo y Gasoil",
+                    "Status Despachos Rutas",
+                    "Proyecto 'BUQUE' y Empaquetadoras",
+                    "Guías SUNAGRO (Puerto)"
+                ],
+                backup: "<strong>Backup Primario:</strong> Olgleidys H. (Estratégico).<br><strong>Backup Secundario:</strong> Carlos R. (Transaccional)."
+            },
+            "Marcel": {
+                name: "Marcel Mendoza",
+                role: "Gestor Op. Directas y Proyectos",
+                profile: "Disciplinado y Estricto. Vigilante de la precisión documental.",
+                bau: [
+                    "Auditoría Integral: Inventarios, Masas y Profit",
+                    "Inventario para Flujo de Caja",
+                    "Cierre de Mes (Operativo)",
+                    "Contratos Directiva y Costal Directos",
+                    "Reporte de Errores Profit (IT)"
+                ],
+                backup: "<strong>Backup Primario:</strong> Daniela V. (Proyectos).<br><strong>Backup Secundario:</strong> Carlos R. (Operaciones)."
+            },
+            "Jesus": {
+                name: "Jesús Espinoza",
+                role: "Operativo (Guatire)",
+                profile: "Foco en cumplimiento operativo y seguridad física.",
+                bau: [
+                    "Despachos Físicos (Guatire)",
+                    "Proyectos 'Combos' y 'Costal' (Guatire)",
+                    "Toma Física de Inventario (Guatire)",
+                    "Dosificación Fumigaciones (Guatire)"
+                ],
+                backup: "<strong>Backup Primario:</strong> Carlos R. (Supervisión).<br><strong>Backup Secundario:</strong> Personal Almacén."
+            },
+            "Paola": {
+                name: "Paola Landa",
+                role: "Control de Calidad",
+                profile: "Cumplimiento operativo y corrección inmediata de incidencias.",
+                bau: [
+                    "Toma Física Inventario Merma y Cuarentena",
+                    "Revisión de Productos en Recepción",
+                    "Control de Cuadrantes, Mermas e Incidencias",
+                    "Seguimiento Seguridad Industrial"
+                ],
+                backup: "<strong>Apoyo Temporal:</strong> Daniela V. (Supervisión de protocolos de recepción y despacho)."
+            }
+        };
+
+        // --- MODAL LOGIC (TEAM) ---
+        const modal = document.getElementById('modal');
+        const modalContent = document.getElementById('modalContent');
+
+        function openModal(key) {
+            const data = staffData[key];
+            if(!data) return;
+            document.getElementById('modalName').innerText = data.name;
+            document.getElementById('modalRole').innerText = data.role;
+            document.getElementById('modalProfile').innerText = data.profile;
+            document.getElementById('modalBackup').innerHTML = data.backup;
+            const bauList = document.getElementById('modalBau');
+            bauList.innerHTML = data.bau.map(item => `<li>${item}</li>`).join('');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            document.body.classList.add('modal-active');
+            setTimeout(() => { modalContent.classList.remove('scale-95'); modalContent.classList.add('scale-100'); }, 10);
+        }
+
+        function closeModal() {
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+            setTimeout(() => { modal.classList.add('opacity-0', 'pointer-events-none'); document.body.classList.remove('modal-active'); }, 300);
+        }
+        document.addEventListener('keydown', function(event) { if (event.key === "Escape") closeModal(); });
+
+        // --- MATRIX OVERLAY LOGIC ---
+        const matrixOverlay = document.getElementById('leadershipMatrixOverlay');
+        let matrixChartsInitialized = false;
+
+        function showMatrix() {
+            matrixOverlay.style.display = 'block';
+            document.body.classList.add('modal-active'); // Stop scroll
+            setTimeout(() => {
+                matrixOverlay.classList.remove('hidden-view');
+                matrixOverlay.classList.add('visible-view');
+            }, 10);
+
+            // Initialize charts ONLY the first time opened to save resources
+            if (!matrixChartsInitialized) {
+                initMatrixCharts();
+                matrixChartsInitialized = true;
+            }
+        }
+
+        function hideMatrix() {
+            matrixOverlay.classList.remove('visible-view');
+            matrixOverlay.classList.add('hidden-view');
+            setTimeout(() => {
+                matrixOverlay.style.display = 'none';
+                document.body.classList.remove('modal-active');
+            }, 400);
+        }
+
+        function splitLabel(str, maxLen = 16) {
+            if (str.length <= maxLen) return str;
+            const words = str.split(' ');
+            const lines = [];
+            let currentLine = words[0];
+            for (let i = 1; i < words.length; i++) {
+                if (currentLine.length + 1 + words[i].length <= maxLen) {
+                    currentLine += ' ' + words[i];
+                } else {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                }
+            }
+            lines.push(currentLine);
+            return lines;
+        }
+
+        function initMatrixCharts() {
+            // 1. Matrix Composition (Donut)
+            new Chart(document.getElementById('lm_compositionChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Grupo A (Riesgo)', 'Grupo B (Apoyo)', 'Grupo C (Autonomía)'],
+                    datasets: [{ data: [2, 2, 3], backgroundColor: ['#EF4444', '#F59E0B', '#10B981'], borderWidth: 0 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+
+            // 2. Frequency Chart (Bar) - Added back from original matrix
+            const rawFrequencyLabels = ["Alexis (Seguridad)", "Olgleidys (Finanzas)", "Jesus (Operativo)", "Carlos (Líder)", "Daniela (Fletes)", "Marcel (Auditor)", "Paola (Calidad)"];
+            const processedFrequencyLabels = rawFrequencyLabels.map(l => splitLabel(l));
+            
+            new Chart(document.getElementById('lm_frequencyChart'), {
+                type: 'bar',
+                data: {
+                    labels: processedFrequencyLabels,
+                    datasets: [{
+                        label: 'Nivel de Supervisión (1-10)',
+                        data: [10, 8, 7, 5, 3, 2, 1],
+                        backgroundColor: ['#EF4444', '#EF4444', '#F59E0B', '#F59E0B', '#10B981', '#10B981', '#10B981'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, max: 10, title: {display: true, text: 'Intensidad'} } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // 3. Radar Chart - Added back from original matrix
+            new Chart(document.getElementById('lm_radarChart'), {
+                type: 'radar',
+                data: {
+                    labels: ['Disciplina', 'Autonomía', 'Inteligencia Emocional', 'Precisión Técnica', 'Liderazgo'],
+                    datasets: [
+                        { label: 'Carlos (Líder)', data: [9, 8, 6, 8, 8], borderColor: '#F59E0B', backgroundColor: 'rgba(245, 158, 11, 0.2)' },
+                        { label: 'Marcel (Auditor)', data: [10, 9, 2, 10, 3], borderColor: '#10B981', backgroundColor: 'rgba(16, 185, 129, 0.2)' },
+                        { label: 'Alexis (Seguridad)', data: [3, 2, 5, 4, 2], borderColor: '#EF4444', backgroundColor: 'rgba(239, 68, 68, 0.2)' }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    scales: { r: { angleLines: { color: '#E5E7EB' }, grid: { color: '#E5E7EB' }, pointLabels: { font: { size: 11 } }, suggestedMin: 0, suggestedMax: 10 } }
+                }
+            });
+
+            // 4. Risk Bubble (Plotly)
+            const teamData = [
+                { name: "Alexis", autonomy: 2, risk: 9, impact: 5, group: "A", color: '#EF4444' }, 
+                { name: "Olgleidys", autonomy: 4, risk: 7, impact: 7, group: "A", color: '#EF4444' }, 
+                { name: "Jesus", autonomy: 6, risk: 5, impact: 8, group: "B", color: '#F59E0B' }, 
+                { name: "Carlos", autonomy: 8, risk: 4, impact: 10, group: "B", color: '#F59E0B' }, 
+                { name: "Marcel", autonomy: 9, risk: 3, impact: 6, group: "C", color: '#10B981' }, 
+                { name: "Daniela", autonomy: 8, risk: 2, impact: 8, group: "C", color: '#10B981' }, 
+                { name: "Paola", autonomy: 9, risk: 1, impact: 9, group: "C", color: '#10B981' } 
+            ];
+
+            const trace1 = {
+                x: teamData.map(d => d.autonomy), y: teamData.map(d => d.risk),
+                text: teamData.map(d => `<b>${d.name}</b><br>Grupo: ${d.group}<br>Impacto: ${d.impact}`),
+                mode: 'markers+text', textposition: 'top center',
+                marker: { size: teamData.map(d => d.impact * 3.5), color: teamData.map(d => d.color), opacity: 0.7, line: { color: 'white', width: 2 } },
+                type: 'scatter', hoverinfo: 'text'
+            };
+
+            const layout = {
+                margin: { t: 20, r: 20, b: 50, l: 50 },
+                xaxis: { title: 'Nivel de Autonomía Actual', range: [0, 10.5], showgrid: true, gridcolor: '#E5E7EB' },
+                yaxis: { title: 'Riesgo Sin Supervisión', range: [0, 10.5], showgrid: true, gridcolor: '#E5E7EB' },
+                paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { family: 'Roboto' }
+            };
+
+            Plotly.newPlot('lm_riskBubbleChart', [trace1], layout, { responsive: true, displayModeBar: false, renderer: 'canvas' });
+        }
+    </script>
+</body>
+</html>
